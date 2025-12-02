@@ -73,42 +73,41 @@
 <body>
 
 <div class="container">
-    <div class="balance">Total People paid ₹1: <span id="balance">0</span></div>
+
+    <div class="balance">
+        Total People paid ₹1: <span id="balance">0</span>
+    </div>
+
+    <!-- 💳 Razorpay Payment Button -->
+    <form>
+        <script src="https://checkout.razorpay.com/v1/payment-button.js"
+                data-payment_button_id="pl_Rmp0QGzxRJTIgK"
+                async>
+        </script>
+    </form>
+    <!-- END Razorpay Button -->
 
     <div class="note-section">
         <h2>Note:</h2>
         <ul>
             <li>If you don't see the total people refresh the page or wait 30 sec</li>
-            <li>The number of people paid ₹1 is globally the same number (increased & updated instantly)</li>
+            <li>The number increases by 1 for each successful ₹1 payment</li>
             <li>Number never decreases</li>
-            <li>Number increases by 1 for each ₹1 successful payment</li>
-            <li>You cannot pay more than ₹1</li>
         </ul>
     </div>
 
     <div class="final-note">
         👉 "If you like the concept share it with your friends"
     </div>
+
 </div>
 
 <script>
-    // 🔴 IMPORTANT: replace with your deployed backend URL
-    // Example: "https://one-rupee-flask.onrender.com/balance"
-    const backendURL = "https://charan1-nejg.onrender.com";
-
-    function hasUserPaid() {
-        return localStorage.getItem("paid") === "true";
-    }
+    const backendURL = "https://YOUR_BACKEND_URL/balance";
 
     async function fetchBalance() {
         try {
-            const response = await fetch(backendURL, {
-                method: "GET",
-                headers: { "new-user": hasUserPaid() ? "false" : "true" }
-            });
-
-            if (!response.ok) throw new Error("Failed to fetch balance");
-
+            const response = await fetch(backendURL);
             const data = await response.json();
             document.getElementById("balance").textContent = data.balance;
         } catch (error) {
@@ -116,13 +115,7 @@
         }
     }
 
-    window.addEventListener("message", (event) => {
-        if (event.data && event.data.razorpay_payment_id) {
-            localStorage.setItem("paid", "true");
-            setTimeout(fetchBalance, 0);
-        }
-    }, false);
-
+    // Fetch on page load
     fetchBalance();
 </script>
 
